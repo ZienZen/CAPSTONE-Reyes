@@ -108,6 +108,10 @@ The attendee list shows RSVP records; the app does not currently record on-site 
 
 ## Application Architecture
 
+### Software design
+
+Full design documentation is in [docs/DESIGN.md](docs/DESIGN.md), including the system architecture diagram, use case diagram, class diagram, ERD, an RSVP sequence diagram, and the object-oriented principles and design patterns applied.
+
 ### Navigation flow
 
 ```text
