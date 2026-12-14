@@ -37,35 +37,85 @@ class _StudentIdScreenState extends State<StudentIdScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.event, size: 72, color: Theme.of(context).colorScheme.primary),
-                  const SizedBox(height: 16),
-                  Text('School Events', style: Theme.of(context).textTheme.headlineMedium),
-                  const SizedBox(height: 24),
-                  TextField(
-                    controller: _controller,
-                    decoration: InputDecoration(
-                      labelText: 'Student ID',
-                      border: const OutlineInputBorder(),
-                      errorText: _error,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [scheme.primary, scheme.primaryContainer],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        width: 96,
+                        height: 96,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.event,
+                          size: 80,
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
-                    onSubmitted: (_) => _continue(),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(onPressed: _continue, child: const Text('Continue')),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    Text(
+                      'School Events',
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Browse events and RSVP in seconds',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    const SizedBox(height: 28),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Welcome',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 16),
+                            TextField(
+                              controller: _controller,
+                              decoration: InputDecoration(
+                                labelText: 'Student ID',
+                                prefixIcon: const Icon(Icons.badge_outlined),
+                                errorText: _error,
+                              ),
+                              onSubmitted: (_) => _continue(),
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: _continue,
+                              child: const Text('Continue'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

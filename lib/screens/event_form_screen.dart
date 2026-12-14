@@ -101,14 +101,14 @@ class _EventFormScreenState extends State<EventFormScreen> {
           children: [
             TextFormField(
               controller: _title,
-              decoration: const InputDecoration(labelText: 'Title', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'Title', prefixIcon: Icon(Icons.title)),
               validator: (v) => _required(v, 'Title'),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _location,
-              decoration:
-                  const InputDecoration(labelText: 'Location', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                  labelText: 'Location', prefixIcon: Icon(Icons.place_outlined)),
               validator: (v) => _required(v, 'Location'),
             ),
             const SizedBox(height: 16),
@@ -116,8 +116,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
               controller: _description,
               minLines: 3,
               maxLines: 5,
-              decoration:
-                  const InputDecoration(labelText: 'Description', border: OutlineInputBorder()),
+              decoration: const InputDecoration(
+                  labelText: 'Description', prefixIcon: Icon(Icons.notes)),
               validator: (v) => _required(v, 'Description'),
             ),
             const SizedBox(height: 16),

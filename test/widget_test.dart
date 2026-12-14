@@ -2,6 +2,7 @@ import 'package:capstone_reyes/main.dart';
 import 'package:capstone_reyes/models/event.dart';
 import 'package:capstone_reyes/services/event_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// In-memory stand-in so tests never touch the network.
 class FakeEventService extends EventService {
@@ -28,11 +29,12 @@ class FakeEventService extends EventService {
   Future<String> createEvent(SchoolEvent e) async {
     final id = 'n${_n++}';
     events[id] = SchoolEvent(
-        id: id,
-        title: e.title,
-        description: e.description,
-        location: e.location,
-        startsAt: e.startsAt);
+      id: id,
+      title: e.title,
+      description: e.description,
+      location: e.location,
+      startsAt: e.startsAt,
+    );
     return id;
   }
 
@@ -63,7 +65,9 @@ void main() {
   });
 
   testWidgets('Sign in, RSVP, and open event details', (tester) async {
-    await tester.pumpWidget(EventApp(service: FakeEventService(), initialStudentId: '2024-001'));
+    await tester.pumpWidget(
+      EventApp(service: FakeEventService(), initialStudentId: '2024-001'),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Science Fair'), findsOneWidget);
@@ -78,5 +82,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Event details'), findsOneWidget);
     expect(find.text('2024-001 (you)'), findsOneWidget);
+  });
+
+  testWidgets('Search filters events and shows an empty message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      EventApp(service: FakeEventService(), initialStudentId: '2024-001'),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Science Fair'), findsNothing);
+    expect(find.textContaining('No events match'), findsOneWidget);
   });
 }

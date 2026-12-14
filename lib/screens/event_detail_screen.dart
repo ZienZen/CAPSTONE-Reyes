@@ -70,22 +70,61 @@ class EventDetailScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              Text(event.title, style: text.headlineSmall),
-              const SizedBox(height: 12),
-              Row(children: [
-                const Icon(Icons.schedule, size: 18),
-                const SizedBox(width: 8),
-                Expanded(child: Text(formatEventTime(event.startsAt))),
-              ]),
-              const SizedBox(height: 6),
-              Row(children: [
-                const Icon(Icons.place, size: 18),
-                const SizedBox(width: 8),
-                Expanded(child: Text(event.location)),
-              ]),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Theme.of(context).colorScheme.primary,
+                      Theme.of(context).colorScheme.tertiary,
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      event.title,
+                      style: text.headlineSmall
+                          ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      const Icon(Icons.schedule, size: 18, color: Colors.white70),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(formatEventTime(event.startsAt),
+                            style: const TextStyle(color: Colors.white)),
+                      ),
+                    ]),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      const Icon(Icons.place_outlined, size: 18, color: Colors.white70),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(event.location,
+                            style: const TextStyle(color: Colors.white)),
+                      ),
+                    ]),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
-              Text(event.description),
-              const SizedBox(height: 24),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('About', style: text.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(event.description),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: going
@@ -108,7 +147,10 @@ class EventDetailScreen extends StatelessWidget {
                 for (final id in attendees)
                   ListTile(
                     dense: true,
-                    leading: const Icon(Icons.person),
+                    leading: const CircleAvatar(
+                      radius: 14,
+                      child: Icon(Icons.person, size: 16),
+                    ),
                     title: Text(id == store.studentId ? '$id (you)' : id),
                   ),
             ],

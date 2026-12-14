@@ -13,3 +13,5 @@ String formatTime(DateTime d) {
 }
 
 String formatEventTime(DateTime d) => '${formatDate(d)} - ${formatTime(d)}';
+
+String monthAbbr(DateTime d) => _months[d.month - 1].toUpperCase();

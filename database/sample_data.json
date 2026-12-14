@@ -1,0 +1,21 @@
+{
+  "events": {
+    "sample1": {
+      "title": "Foundation Day Celebration",
+      "description": "Parade, booths, and performances for the whole school.",
+      "location": "School Gymnasium",
+      "startsAt": "2026-12-20T08:00:00.000"
+    },
+    "sample2": {
+      "title": "Science & Tech Fair",
+      "description": "Student projects and experiments on display.",
+      "location": "Science Building",
+      "startsAt": "2026-12-28T09:00:00.000"
+    }
+  },
+  "rsvps": {
+    "sample1": {
+      "2024-001": true
+    }
+  }
+}

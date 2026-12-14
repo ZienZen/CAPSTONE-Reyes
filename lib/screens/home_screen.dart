@@ -18,6 +18,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   EventStore get store => widget.store;
+  String _query = '';
 
   @override
   void initState() {
@@ -53,20 +54,33 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Widget _list(List<SchoolEvent> events, {required String emptyText, bool offerSeed = false}) {
+  Widget _list(List<SchoolEvent> all, {required String emptyText, bool offerSeed = false}) {
+    final q = _query.trim().toLowerCase();
+    final events = q.isEmpty
+        ? all
+        : all
+            .where((e) =>
+                e.title.toLowerCase().contains(q) || e.location.toLowerCase().contains(q))
+            .toList();
+
     if (events.isEmpty) {
+      final searching = q.isNotEmpty && all.isNotEmpty;
       return RefreshIndicator(
         onRefresh: store.load,
         child: ListView(
           children: [
-            const SizedBox(height: 120),
-            Center(child: Text(emptyText)),
-            if (offerSeed) ...[
+            const SizedBox(height: 100),
+            Icon(searching ? Icons.search_off : Icons.event_busy,
+                size: 64, color: Colors.black26),
+            const SizedBox(height: 12),
+            Center(child: Text(searching ? 'No events match "$_query"' : emptyText)),
+            if (offerSeed && !searching) ...[
               const SizedBox(height: 16),
               Center(
-                child: OutlinedButton(
+                child: OutlinedButton.icon(
                   onPressed: _seed,
-                  child: const Text('Load sample events'),
+                  icon: const Icon(Icons.download),
+                  label: const Text('Load sample events'),
                 ),
               ),
             ],
@@ -77,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: store.load,
       child: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 88),
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
         itemCount: events.length,
         itemBuilder: (_, i) {
           final e = events[i];
@@ -89,6 +103,26 @@ class _HomeScreenState extends State<HomeScreen> {
             onToggle: () => _toggle(e),
           );
         },
+      ),
+    );
+  }
+
+  Widget _searchBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      child: TextField(
+        onChanged: (v) => setState(() => _query = v),
+        decoration: InputDecoration(
+          hintText: 'Search by title or location',
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: _query.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () => setState(() => _query = ''),
+                ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 0),
+        ),
       ),
     );
   }
@@ -105,7 +139,13 @@ class _HomeScreenState extends State<HomeScreen> {
             appBar: AppBar(
               title: const Text('School Events'),
               actions: [
-                Center(child: Text('ID: ${store.studentId}')),
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Text('ID: ${store.studentId}',
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ),
+                ),
                 IconButton(
                   tooltip: 'Refresh',
                   icon: const Icon(Icons.refresh),
@@ -118,6 +158,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
               bottom: TabBar(
+                indicatorColor: Colors.white,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white70,
                 tabs: [
                   const Tab(text: 'All Events'),
                   Tab(text: 'My Events (${my.length})'),
@@ -148,10 +191,17 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       )
-                    : TabBarView(
+                    : Column(
                         children: [
-                          _list(store.events, emptyText: 'No events yet', offerSeed: true),
-                          _list(my, emptyText: "You haven't RSVP'd to any events yet"),
+                          _searchBar(),
+                          Expanded(
+                            child: TabBarView(
+                              children: [
+                                _list(store.events, emptyText: 'No events yet', offerSeed: true),
+                                _list(my, emptyText: "You haven't RSVP'd to any events yet"),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
           ),
