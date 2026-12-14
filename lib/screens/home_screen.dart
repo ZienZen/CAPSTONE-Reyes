@@ -4,7 +4,6 @@ import '../models/event.dart';
 import '../services/event_store.dart';
 import '../widgets/event_card.dart';
 import 'event_detail_screen.dart';
-import 'event_form_screen.dart';
 
 /// Screen 2: All Events / My Events tabs, RSVP, and the entry point for Add.
 class HomeScreen extends StatefulWidget {
@@ -166,14 +165,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   Tab(text: 'My Events (${my.length})'),
                 ],
               ),
-            ),
-            floatingActionButton: FloatingActionButton.extended(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => EventFormScreen(store: store)),
-              ),
-              icon: const Icon(Icons.add),
-              label: const Text('New event'),
             ),
             body: store.loading
                 ? const Center(child: CircularProgressIndicator())

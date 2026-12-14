@@ -2,13 +2,16 @@ import 'package:flutter/foundation.dart';
 
 import '../models/event.dart';
 import 'event_service.dart';
+import 'student_session.dart';
 
 /// App state shared by every screen: events, RSVPs and the signed-in student.
 class EventStore extends ChangeNotifier {
   final EventService service;
   final String studentId;
+  final AppRole role;
 
-  EventStore(this.service, this.studentId);
+  EventStore(this.service, this.studentId, {this.role = AppRole.student});
+  bool get isTeacher => role == AppRole.teacher;
 
   List<SchoolEvent> events = [];
   Map<String, Set<String>> rsvps = {};

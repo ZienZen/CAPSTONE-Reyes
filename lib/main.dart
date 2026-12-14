@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/student_id_screen.dart';
+import 'screens/teacher_dashboard.dart';
 import 'services/event_service.dart';
 import 'services/event_store.dart';
 import 'services/student_session.dart';
@@ -16,7 +17,13 @@ class EventApp extends StatelessWidget {
   /// Pass a [service] to run the app against a fake (used by tests).
   final EventService? service;
   final String? initialStudentId;
-  const EventApp({super.key, this.service, this.initialStudentId});
+  final AppRole initialRole;
+  const EventApp({
+    super.key,
+    this.service,
+    this.initialStudentId,
+    this.initialRole = AppRole.student,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +31,11 @@ class EventApp extends StatelessWidget {
       title: 'School Events',
       debugShowCheckedModeBanner: false,
       theme: _buildTheme(),
-      home: _Root(service: service ?? EventService(), initialStudentId: initialStudentId),
+      home: _Root(
+        service: service ?? EventService(),
+        initialStudentId: initialStudentId,
+        initialRole: initialRole,
+      ),
     );
   }
 }
@@ -69,7 +80,12 @@ ThemeData _buildTheme() {
 class _Root extends StatefulWidget {
   final EventService service;
   final String? initialStudentId;
-  const _Root({required this.service, this.initialStudentId});
+  final AppRole initialRole;
+  const _Root({
+    required this.service,
+    this.initialStudentId,
+    this.initialRole = AppRole.student,
+  });
 
   @override
   State<_Root> createState() => _RootState();
@@ -77,6 +93,7 @@ class _Root extends StatefulWidget {
 
 class _RootState extends State<_Root> {
   EventStore? _store;
+  AppRole _role = AppRole.student;
   bool _loading = true;
 
   @override
@@ -87,25 +104,35 @@ class _RootState extends State<_Root> {
 
   Future<void> _restore() async {
     String? id = widget.initialStudentId;
+    AppRole role = widget.initialRole;
     if (id == null) {
       try {
         id = await StudentSession.load();
+        role = await StudentSession.loadRole();
       } catch (_) {
         id = null;
       }
     }
+    if (id != null) {
+      role = id == kTeacherId ? AppRole.teacher : AppRole.student;
+    }
     if (!mounted) return;
     setState(() {
-      _store = id == null ? null : EventStore(widget.service, id);
+      _role = role;
+      _store = id == null ? null : EventStore(widget.service, id, role: role);
       _loading = false;
     });
   }
 
-  Future<void> _signIn(String id) async {
+  Future<void> _signIn(String id, AppRole role) async {
+    role = id == kTeacherId ? AppRole.teacher : AppRole.student;
     try {
-      await StudentSession.save(id);
+      await StudentSession.save(id, role: role);
     } catch (_) {}
-    setState(() => _store = EventStore(widget.service, id));
+    setState(() {
+      _role = role;
+      _store = EventStore(widget.service, id, role: role);
+    });
   }
 
   Future<void> _signOut() async {
@@ -121,7 +148,12 @@ class _RootState extends State<_Root> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final store = _store;
-    if (store == null) return StudentIdScreen(onSubmit: _signIn);
+    if (store == null) {
+      return StudentIdScreen(onSubmit: _signIn);
+    }
+    if (_role == AppRole.teacher) {
+      return TeacherDashboard(key: ValueKey(store.studentId), store: store, onSignOut: _signOut);
+    }
     return HomeScreen(key: ValueKey(store.studentId), store: store, onSignOut: _signOut);
   }
 }

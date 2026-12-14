@@ -52,6 +52,7 @@ class EventDetailScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Event details'),
             actions: [
+            if (store.isTeacher) ...[
               IconButton(
                 tooltip: 'Edit',
                 icon: const Icon(Icons.edit),
@@ -65,6 +66,7 @@ class EventDetailScreen extends StatelessWidget {
                 icon: const Icon(Icons.delete),
                 onPressed: () => _delete(context),
               ),
+            ],
             ],
           ),
           body: ListView(
@@ -125,19 +127,20 @@ class EventDetailScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: going
-                    ? FilledButton.tonalIcon(
-                        onPressed: () => _toggle(context),
-                        icon: const Icon(Icons.check),
-                        label: const Text("You're going - tap to cancel"),
-                      )
-                    : FilledButton(
-                        onPressed: () => _toggle(context),
-                        child: const Text('RSVP'),
-                      ),
-              ),
+              if (!store.isTeacher)
+                SizedBox(
+                  width: double.infinity,
+                  child: going
+                      ? FilledButton.tonalIcon(
+                          onPressed: () => _toggle(context),
+                          icon: const Icon(Icons.check),
+                          label: const Text("You're going - tap to cancel"),
+                        )
+                      : FilledButton(
+                          onPressed: () => _toggle(context),
+                          child: const Text('RSVP'),
+                        ),
+                ),
               const SizedBox(height: 24),
               Text('Attendees (${attendees.length})', style: text.titleMedium),
               const SizedBox(height: 8),

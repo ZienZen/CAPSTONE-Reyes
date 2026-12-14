@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import '../services/student_session.dart';
 
-/// Screen 1: enter a student ID (no real auth).
+/// Screen 1: enter an ID; the configured teacher ID opens the teacher dashboard.
 class StudentIdScreen extends StatefulWidget {
-  final ValueChanged<String> onSubmit;
+  final void Function(String id, AppRole role) onSubmit;
   const StudentIdScreen({super.key, required this.onSubmit});
 
   @override
@@ -25,14 +26,15 @@ class _StudentIdScreenState extends State<StudentIdScreen> {
   void _continue() {
     final id = _controller.text.trim();
     if (id.isEmpty) {
-      setState(() => _error = 'Please enter your student ID');
+      setState(() => _error = 'Please enter your ID');
       return;
     }
     if (!_valid.hasMatch(id)) {
       setState(() => _error = 'Use only letters, numbers, - and _');
       return;
     }
-    widget.onSubmit(id);
+    final role = id == kTeacherId ? AppRole.teacher : AppRole.student;
+    widget.onSubmit(id, role);
   }
 
   @override
@@ -99,7 +101,7 @@ class _StudentIdScreenState extends State<StudentIdScreen> {
                             TextField(
                               controller: _controller,
                               decoration: InputDecoration(
-                                labelText: 'Student ID',
+                                labelText: 'ID',
                                 prefixIcon: const Icon(Icons.badge_outlined),
                                 errorText: _error,
                               ),

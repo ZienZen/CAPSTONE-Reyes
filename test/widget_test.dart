@@ -60,7 +60,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('School Events'), findsOneWidget);
-    expect(find.text('Student ID'), findsOneWidget);
+    expect(find.text('ID'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
   });
 
@@ -97,5 +97,48 @@ void main() {
 
     expect(find.text('Science Fair'), findsNothing);
     expect(find.textContaining('No events match'), findsOneWidget);
+  });
+
+  testWidgets('Students cannot create events', (tester) async {
+    await tester.pumpWidget(
+      EventApp(service: FakeEventService(), initialStudentId: '2024-001'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add event'), findsNothing);
+    expect(find.text('New event'), findsNothing);
+  });
+
+  testWidgets('Teacher dashboard can open the create event form', (tester) async {
+    await tester.pumpWidget(
+      EventApp(
+        service: FakeEventService(),
+        initialStudentId: '11-2233-444',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Teacher Dashboard'), findsOneWidget);
+    expect(find.text('Add event'), findsOneWidget);
+
+    await tester.tap(find.text('Add event'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('New event'), findsOneWidget);
+    expect(find.text('Create event'), findsOneWidget);
+  });
+
+  testWidgets('Entering the teacher ID from login opens the teacher dashboard', (
+    tester,
+  ) async {
+    await tester.pumpWidget(EventApp(service: FakeEventService()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), '11-2233-444');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Teacher Dashboard'), findsOneWidget);
+    expect(find.text('Add event'), findsOneWidget);
   });
 }

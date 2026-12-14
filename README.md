@@ -1,12 +1,12 @@
 # School Event RSVP App
 
-A Flutter mobile app where students browse school events and RSVP, backed by **Firebase Realtime Database**.
+A Flutter app where students browse school events and RSVP while teachers manage events, backed by **Firebase Realtime Database**.
 
 ## Project Overview
 Schools announce events through posters and group chats, so students miss them and organizers
 cannot tell how many people are coming. This app puts every event in one place. Students sign in
-with their student ID, see upcoming events, and RSVP with one tap. Anyone can add, edit or delete
-events, and the attendee counts update for everyone.
+with their student ID, see upcoming events, and RSVP with one tap. Teachers use the Teacher
+Dashboard to add, edit, and delete events, and to view attendee counts.
 
 **Intended users:** students (to find events and RSVP) and student organizers (to manage events).
 
@@ -23,11 +23,12 @@ events, and the attendee counts update for everyone.
 | **Section** | `<your section>` |
 
 ## Features
-- Student ID sign-in (with input validation)
+- ID sign-in with automatic role routing
+- Teacher dashboard for event management
 - **All Events** and **My Events** tabs
 - RSVP / cancel RSVP with live attendee counts
 - Event details with attendee list
-- Create, edit and delete events (date and time pickers)
+- Create, edit and delete events from the Teacher Dashboard (date and time pickers)
 - Search events by title or location
 - Past events are marked "Ended"
 - Pull-to-refresh, loading, empty and error states (for example "Permission denied" or no internet)
@@ -80,8 +81,8 @@ Add your own screenshots to the `screenshots/` folder using these file names:
 
 **Navigation flow**
 ```
-Student ID  ->  Home (All Events / My Events)  ->  Event Details  ->  Event Form (create / edit)
-                         |_____________ New event ______________________^
+Student ID  ->  Home (All Events / My Events)  ->  Event Details
+Teacher ID ->  Teacher Dashboard -> Event Form (create / edit) -> Event Details
 ```
 
 **Database structure**
@@ -118,9 +119,9 @@ test/widget_test.dart             widget tests using a fake service
 it with `ListenableBuilder`. RSVP changes appear instantly and are rolled back if saving fails.
 
 ## Known Limitations
-- No real authentication: anyone can type any student ID, and the ID is forgotten when the app restarts.
+- No real authentication: any ID can sign in as a student, and only `11-2233-444` opens the demo teacher dashboard.
 - Database rules are open, so anyone with the URL can read and write. Do not use this for real data.
-- Any student can edit or delete any event (no organizer role).
+- Student mode cannot create, edit, or delete events; automatic teacher-ID routing is a demo-only UI, not server authentication.
 - Data refreshes on pull-to-refresh and after your own changes, not live from other users.
 - No push notifications.
 - Tested on Chrome and Android; not tested on iOS.
